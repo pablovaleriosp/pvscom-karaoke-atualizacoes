@@ -1,7 +1,7 @@
 # PVSCOM Karaokê — Atualizações
 
-Aqui ficam apenas os arquivos para baixar o **PVSCOM Karaokê**.
+Aqui fica apenas o instalador do **PVSCOM Karaokê**.
 O programa procura as versões novas aqui sozinho e pergunta se quer atualizar.
 
-**Baixar a versão mais nova:** abra [Releases](../../releases/latest) e baixe o arquivo `PVSCOM-Karaoke-vX.Y.Z.zip`.
-Depois clique com o botão direito no arquivo, escolha "Extrair tudo" e abra `PVSCOM-Karaoke.exe`.
+**Baixar a versão mais nova:** abra [Releases](../../releases/latest), baixe `Instalar-PVSCOM-Karaoke-vX.Y.Z.exe` e abra para instalar.
+Se o Windows mostrar "O Windows protegeu o computador", clique em "Mais informações" e depois em "Executar assim mesmo".
