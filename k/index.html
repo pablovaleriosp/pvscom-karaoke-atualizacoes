@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PVSCOM Karaokê</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#0f1115; color:#e8eaef;
+         font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; text-align:center; }
+  main { padding:24px; max-width:420px; }
+  .note { font-size:64px; animation:pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform:scale(1.15); } }
+  h1 { font-size:22px; margin:14px 0 6px; background:linear-gradient(90deg,#ffb020,#ff2d7a 55%,#8b5cf6); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p { color:#aab2c0; font-size:16px; line-height:1.4; }
+  .bar { height:6px; background:#1d2129; border-radius:3px; overflow:hidden; margin:18px 0; }
+  .bar i { display:block; height:100%; width:30%; background:#ffb020; border-radius:3px; animation:slide 1.2s ease-in-out infinite; }
+  @keyframes slide { from { margin-left:-30%; } to { margin-left:100%; } }
+  a { display:none; margin-top:10px; padding:12px 20px; border-radius:10px; background:#ffb020; color:#1a1200; font-weight:700; text-decoration:none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="note">🎤</div>
+  <h1>PVSCOM Karaokê</h1>
+  <p id="msg">Conectando ao karaokê...<br>Isso leva só alguns segundos.</p>
+  <div class="bar"><i></i></div>
+  <a id="go" href="#">Entrar agora</a>
+</main>
+<script>
+(function () {
+  // Endereço: #h=<nome do túnel>&p=<caminho>. O que vem depois do # não sai do celular.
+  var q = new URLSearchParams(location.hash.slice(1));
+  var host = (q.get('h') || '').toLowerCase();
+  var path = q.get('p') || '/';
+  if (!/^[a-z0-9-]{3,80}$/.test(host) || path.charAt(0) !== '/' || path.charAt(1) === '/') {
+    document.getElementById('msg').textContent = 'Endereço inválido. Leia o QR Code de novo.';
+    document.querySelector('.bar').style.display = 'none';
+    return;
+  }
+  var target = 'https://' + host + '.trycloudflare.com' + path;
+  var go = document.getElementById('go');
+  go.href = target;
+  var start = Date.now(), done = false;
+  function enter(wait) { if (done) return; done = true; setTimeout(function () { location.replace(target); }, wait); }
+  // Pergunta ao Google e à Cloudflare (pela internet) se o endereço já existe, sem o celular
+  // tentar abrir antes da hora (senão ele guarda "não existe" por alguns minutos).
+  function ask(url, headers) {
+    return fetch(url, { headers: headers || {}, cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { return j.Status === 0 && j.Answer && j.Answer.length > 0; }).catch(function () { return false; });
+  }
+  var turn = 0;
+  function check() {
+    if (done) return;
+    var name = host + '.trycloudflare.com';
+    var p = (turn++ % 2 === 0)
+      ? ask('https://dns.google/resolve?name=' + name + '&type=A')
+      : ask('https://cloudflare-dns.com/dns-query?name=' + name + '&type=A', { accept: 'application/dns-json' });
+    p.then(function (ok) {
+      var s = (Date.now() - start) / 1000;
+      if (ok) return enter(3000);                       // folga para chegar à operadora do celular
+      if (s > 20) go.style.display = 'inline-block';    // se demorar, a pessoa pode tentar sozinha
+      if (s > 180) return enter(0);                     // não espera para sempre
+      setTimeout(check, 2500);
+    });
+  }
+  check();
+})();
+</script>
+</body>
+</html>
