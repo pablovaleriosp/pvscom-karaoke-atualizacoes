@@ -4,6 +4,7 @@
 #   curl -fsSL https://pablovaleriosp.github.io/pvscom-karaoke-atualizacoes/ponte/instalar.sh | sudo bash
 # Pode rodar de novo a qualquer momento (atualiza a ponte).
 set -e
+cd /
 DOMINIO="karaoke.openmart.ia.br"
 ORIGEM="https://pablovaleriosp.github.io/pvscom-karaoke-atualizacoes/ponte"
 DIR=/opt/pvscom-ponte
@@ -35,6 +36,7 @@ fi
 for s in caddy nginx apache2 httpd traefik netbird; do
     if systemctl is-active --quiet "$s" 2>/dev/null; then echo "Parando o serviço $s..."; systemctl disable --now "$s" || true; fi
 done
+systemctl stop pvscom-caddy 2>/dev/null || true   # a própria ponte (reinstalação)
 if ss -ltnH '( sport = :443 or sport = :80 )' 2>/dev/null | grep -q .; then
     echo "*** Ainda tem outro programa usando a porta 80 ou 443:"; ss -ltnp '( sport = :443 or sport = :80 )'
     echo "    Mande uma foto desta tela para o suporte."; exit 1
